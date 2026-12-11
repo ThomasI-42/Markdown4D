@@ -1051,6 +1051,37 @@ does the work, for hosts that bring their own page frame:
 Text is recorded with the advance of every character as it was measured for the
 layout, so it keeps its place at any printer resolution.
 
+### DevExpress
+
+The optional package `Markdown4D.Vcl.DevExpress` adds `TdxMarkdownViewerReportLink`
+(unit `Markdown4D.Vcl.DevExpress.ReportLink`, in `Source\Vcl\DevExpress`) for
+the ExpressPrinting System. It needs DevExpress VCL, which the rest of the
+library does not; see [packages/INSTALL.md](../packages/INSTALL.md). Once the
+unit is part of the application, a `TdxComponentPrinter` picks it for any
+`TMarkdownViewer`, with the margins, headers, footers, report title and
+footnotes of the printer:
+
+```pascal
+uses
+  dxPSCore,
+  Markdown4D.Vcl.DevExpress.ReportLink;
+
+const Link = ComponentPrinter.AddLink(Viewer);
+Link.ReportTitle.Text := 'Release notes';
+Link.Preview;
+```
+
+Every rebuild of the report takes a new print document from the viewer, so the
+report shows the text, theme and images the viewer has at that moment. The
+link keeps that document in `Document` and the viewer in `Viewer`; it frees
+the document when the viewer is freed or the link is pointed at another
+component. The pages are cut as `TMarkdownPrintDocument` cuts them, with the
+title and the footnotes taking room from the pages they appear on.
+
+Printing and the preview draw every page as the viewer does. The PDF export of
+DevExpress converts the pages itself and does not keep the formula font, so
+formulas come out misplaced there; print to a PDF printer to keep them.
+
 ## Editor components
 
 `TMarkdownEditor` is a syntax-highlighting source editor for markdown. The VCL

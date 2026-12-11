@@ -1,0 +1,47 @@
+package Markdown4D.Vcl.DevExpress;
+
+{$R *.res}
+{$IFDEF IMPLICITBUILDING This IFDEF should not be used by users}
+{$ALIGN 8}
+{$ASSERTIONS ON}
+{$BOOLEVAL OFF}
+{$DEBUGINFO OFF}
+{$EXTENDEDSYNTAX ON}
+{$IMPORTEDDATA ON}
+{$IOCHECKS ON}
+{$LOCALSYMBOLS ON}
+{$LONGSTRINGS ON}
+{$OPENSTRINGS ON}
+{$OPTIMIZATION ON}
+{$OVERFLOWCHECKS OFF}
+{$RANGECHECKS OFF}
+{$REFERENCEINFO ON}
+{$SAFEDIVIDE OFF}
+{$STACKFRAMES OFF}
+{$TYPEDADDRESS OFF}
+{$VARSTRINGCHECKS ON}
+{$WRITEABLECONST OFF}
+{$MINENUMSIZE 1}
+{$IMAGEBASE $400000}
+{$DEFINE RELEASE}
+{$ENDIF IMPLICITBUILDING}
+{$DESCRIPTION 'Markdown4D VCL viewer printing through the DevExpress ExpressPrinting System (runtime)'}
+{$LIBSUFFIX AUTO}
+{$RUNONLY}
+{$IMPLICITBUILD OFF}
+
+requires
+  rtl,
+  vcl,
+  Markdown4D.Core,
+  Markdown4D.Vcl,
+{$IFDEF VER360}
+  dxPSCoreRS29;
+{$ELSE}
+  dxPSCoreRS37;
+{$ENDIF}
+
+contains
+  Markdown4D.Vcl.DevExpress.ReportLink in '..\Source\Vcl\DevExpress\Markdown4D.Vcl.DevExpress.ReportLink.pas';
+
+end.

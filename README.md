@@ -47,9 +47,11 @@ makes streaming practical: a log that grows, an import reporting as it runs, a
 model answering a token at a time. It is also what keeps an editor responsive
 on a large document.
 
-Everything under `Source\` was written for this project and uses only the RTL:
-no DLL of its own, no package manager involved. Delphi 12 Athens and Delphi
-13, MIT licensed.
+Everything under `Source\` was written for this project and uses only the RTL,
+the VCL and FMX: no DLL of its own, no package manager involved. The one
+optional exception is `Source\Vcl\DevExpress`, a report link for the DevExpress
+ExpressPrinting System, which needs DevExpress VCL and which nothing else uses.
+Delphi 12 Athens and Delphi 13, MIT licensed.
 
 ## Features
 
@@ -153,7 +155,9 @@ Source\Vcl      VCL painter, viewer, editor
 Source\Fmx      FMX painter, viewer, editor
 ```
 
-If you only render to HTML, `Source\Core` is all you need.
+If you only render to HTML, `Source\Core` is all you need. To print the VCL
+viewer through the DevExpress ExpressPrinting System, also add
+`Source\Vcl\DevExpress`; it needs DevExpress VCL, so leave it out otherwise.
 
 For the design-time components, build the packages in `packages\` and install
 the two design packages in the IDE. The full instructions are in
@@ -248,9 +252,11 @@ build.bat
 ```
 
 It compiles and runs the DUnitX main and FMX test suites, builds every example
-and every package, and regenerates the conformance dashboard above. The two
-C++Builder examples are built when C++Builder is installed and skipped
-otherwise.
+and every package of the group project, and regenerates the conformance
+dashboard above. The two C++Builder examples are built when C++Builder is
+installed and skipped otherwise. The optional DevExpress package and its test
+suite are built and run only when `MARKDOWN4D_DEVEXPRESS` is set, since they
+need DevExpress VCL.
 
 ## Documentation
 

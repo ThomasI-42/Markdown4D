@@ -12,9 +12,30 @@ Markdown4D VCL and FMX components available on the RAD Studio component palette.
 | `Markdown4D.Fmx` | runtime | `rtl`, `fmx`, `Markdown4D.Core` | `Source\Fmx` painter/viewer/editor, plus the formula font loader `Markdown4D.Fmx.MathFont` |
 | `Markdown4D.Vcl.Design` | design-time | `designide`, `Markdown4D.Vcl` | `Markdown4D.Vcl.Register` (+ palette icons) |
 | `Markdown4D.Fmx.Design` | design-time | `designide`, `Markdown4D.Fmx` | `Markdown4D.Fmx.Register` (+ palette icons) |
+| `Markdown4D.Vcl.DevExpress` | runtime, optional | `Markdown4D.Vcl`, `dxPSCoreRS37` (Delphi 13) or `dxPSCoreRS29` (Delphi 12) | `Source\Vcl\DevExpress`: `Markdown4D.Vcl.DevExpress.ReportLink`, the report link for the DevExpress ExpressPrinting System |
 
 Both design packages register `TMarkdownViewer` and `TMarkdownEditor` on a
 component palette page named **Markdown4D**.
+
+`Markdown4D.Vcl.DevExpress` is the only package that needs more than the RTL,
+the VCL and FMX: it needs DevExpress VCL. It is therefore not part of the group
+project, and `build.bat` builds it only when the environment variable
+`MARKDOWN4D_DEVEXPRESS` is set (for example `set MARKDOWN4D_DEVEXPRESS=1`). It is
+then built in Release for Win32, Win64 and Win64x after the other packages, and
+its test suite, `Tests\Markdown4D.Vcl.DevExpress.Tests.dproj`, is built and run
+on Win32 and Win64x with the other suites. The compiler finds the DevExpress
+packages through the library path that the DevExpress installer sets up.
+
+The package requires the ExpressPrinting System package of the Delphi it is
+built with, `dxPSCoreRS37` for Delphi 13 and `dxPSCoreRS29` for Delphi 12, and
+picks it with `{$IFDEF VER360}` in its `requires` clause, so the same files
+build on both. `{$IF CompilerVersion ...}` does not work there: the constant
+is not declared yet while the compiler reads that clause. When you change the
+package in the IDE, check that the condition is still in place afterwards,
+since the IDE writes the `requires` clause itself.
+
+The package has no design-time part: the report link registers itself with the
+component printer when the unit is linked into the application.
 
 ## Formula font
 
@@ -77,10 +98,18 @@ runtime package does not list the project's target platform. `Vcl.Design` and
 `Fmx.Design` also target Win64x, for the 64-bit IDE; build them the same way
 with `/p:Platform=Win64x`.
 
-`build.bat` in the repository root also builds all five packages (Release,
-Win32), the three runtime packages for Win64 and Win64x, and both design
-packages (`Vcl.Design` and `Fmx.Design`) for Win64x as part of the standard
-build.
+With DevExpress VCL installed, build the optional package after `Vcl`, for
+each platform you need:
+
+```
+msbuild packages\Markdown4D.Vcl.DevExpress.dproj /t:Build /p:Config=Release /p:Platform=Win32
+```
+
+`build.bat` in the repository root also builds the five packages of the group
+project (Release, Win32), the three runtime packages for Win64 and Win64x, and
+both design packages (`Vcl.Design` and `Fmx.Design`) for Win64x as part of the
+standard build. With `MARKDOWN4D_DEVEXPRESS` set it builds
+`Markdown4D.Vcl.DevExpress` for Win32, Win64 and Win64x as well.
 
 ## Palette icons
 

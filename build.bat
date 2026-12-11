@@ -27,6 +27,11 @@ set RESULTS_XML=%RESULTS_DIR%\dunitx-results.xml
 set FMX_RESULTS_XML=%RESULTS_DIR%\dunitx-fmx-results.xml
 set RESULTS_XML_X64=%RESULTS_DIR%\dunitx-results-win64x.xml
 set FMX_RESULTS_XML_X64=%RESULTS_DIR%\dunitx-fmx-results-win64x.xml
+set DEVEXPRESS_TEST_PROJECT=%ROOT%Tests\Markdown4D.Vcl.DevExpress.Tests.dproj
+set DEVEXPRESS_TEST_EXE=%ROOT%Tests\Win32\Debug\Markdown4D.Vcl.DevExpress.Tests.exe
+set DEVEXPRESS_TEST_EXE_X64=%ROOT%Tests\Win64x\Debug\Markdown4D.Vcl.DevExpress.Tests.exe
+set DEVEXPRESS_RESULTS_XML=%RESULTS_DIR%\dunitx-devexpress-results.xml
+set DEVEXPRESS_RESULTS_XML_X64=%RESULTS_DIR%\dunitx-devexpress-results-win64x.xml
 
 if not defined STUDIO_BIN (
     echo [build] No supported Delphi found under "%STUDIO_ROOT%".
@@ -57,6 +62,19 @@ for %%A in (Win32 Win64x) do (
             echo === TEST BUILD FAILED ^(%%A^): %%~nxT ===
             exit /b 1
         )
+    )
+)
+
+rem The DevExpress suite needs DevExpress VCL, so it is built only on request.
+if not defined MARKDOWN4D_DEVEXPRESS goto run_tests
+echo.
+echo === Building DevExpress test suite ^(Debug, Win32 and Win64x^) ===
+for %%A in (Win32 Win64x) do (
+    msbuild "%DEVEXPRESS_TEST_PROJECT%" /t:Build /p:Config=Debug /p:Platform=%%A /v:m
+    if errorlevel 1 (
+        echo.
+        echo === TEST BUILD FAILED ^(%%A^): Markdown4D.Vcl.DevExpress.Tests.dproj ===
+        exit /b 1
     )
 )
 goto run_tests
@@ -106,6 +124,17 @@ echo === Running FMX test suite ^(Win64x^) ===
 "%FMX_TEST_EXE_X64%" -xml:"%FMX_RESULTS_XML_X64%" -exit:continue
 set FMX_EXIT_X64=%ERRORLEVEL%
 
+if not defined MARKDOWN4D_DEVEXPRESS goto report_results
+echo.
+echo === Running DevExpress test suite ^(Win32^) ===
+"%DEVEXPRESS_TEST_EXE%" -xml:"%DEVEXPRESS_RESULTS_XML%" -exit:continue
+set DEVEXPRESS_EXIT=%ERRORLEVEL%
+
+echo.
+echo === Running DevExpress test suite ^(Win64x^) ===
+"%DEVEXPRESS_TEST_EXE_X64%" -xml:"%DEVEXPRESS_RESULTS_XML_X64%" -exit:continue
+set DEVEXPRESS_EXIT_X64=%ERRORLEVEL%
+
 rem A failed suite does not stop the script: the rest of the sweep still runs, so
 rem one run shows every error, and the script then ends with exit code 1.
 :report_results
@@ -137,7 +166,21 @@ if "%FMX_EXIT_X64%"=="0" (
     echo === FMX suite ^(Win64x^): failures reported, exit code %FMX_EXIT_X64% ===
     set TESTS_FAILED=1
 )
+if not defined MARKDOWN4D_DEVEXPRESS goto build_examples
+if "%DEVEXPRESS_EXIT%"=="0" (
+    echo === DevExpress suite ^(Win32^): all tests passed ===
+) else (
+    echo === DevExpress suite ^(Win32^): failures reported, exit code %DEVEXPRESS_EXIT% ===
+    set TESTS_FAILED=1
+)
+if "%DEVEXPRESS_EXIT_X64%"=="0" (
+    echo === DevExpress suite ^(Win64x^): all tests passed ===
+) else (
+    echo === DevExpress suite ^(Win64x^): failures reported, exit code %DEVEXPRESS_EXIT_X64% ===
+    set TESTS_FAILED=1
+)
 
+:build_examples
 echo.
 echo === Building example projects ^(Debug, Win32^) ===
 for %%P in (
@@ -202,6 +245,20 @@ for %%K in (
     )
 )
 
+rem The DevExpress report link needs DevExpress VCL, so it is built only on request.
+if not defined MARKDOWN4D_DEVEXPRESS goto cpp_examples
+echo.
+echo === Building DevExpress package ^(Release, Win32, Win64 and Win64x^) ===
+for %%A in (Win32 Win64 Win64x) do (
+    msbuild "%ROOT%packages\Markdown4D.Vcl.DevExpress.dproj" /t:Build /p:Config=Release /p:Platform=%%A /v:m
+    if errorlevel 1 (
+        echo.
+        echo === PACKAGE BUILD FAILED ^(%%A^): Markdown4D.Vcl.DevExpress.dproj ===
+        exit /b 1
+    )
+)
+
+:cpp_examples
 rem The C++Builder examples compile against the headers and libraries that the
 rem Win64x runtime packages above just wrote, so they prove those still work
 rem from C++. A Delphi-only installation skips them. It can have bcc64x.exe

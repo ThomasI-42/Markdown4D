@@ -8,7 +8,11 @@ the tests and get a change merged.
 - **RAD Studio / Delphi 12 Athens (23.0) or Delphi 13 Florence (37.0)**, Win32 and
   Win64x. The library itself is plain Object Pascal and uses only the RTL,
   the VCL and FMX.
-- Nothing else to install. Everything the sources need is in the repository.
+- Nothing else to install. Everything the library needs is in the repository.
+  The one exception is optional: the package `Markdown4D.Vcl.DevExpress`, under
+  `Source\Vcl\DevExpress`, prints the VCL viewer through the DevExpress
+  ExpressPrinting System and needs DevExpress VCL. Without DevExpress, leave
+  it out; nothing else depends on it.
 
 ## Building
 
@@ -27,9 +31,20 @@ the sweep, but the script then ends with `TESTS FAILED` and exit code 1. The
 script looks for the newest installed Delphi; set `MARKDOWN4D_STUDIO` to a
 version number such as `23.0` to force a different one.
 
+`Markdown4D.Vcl.DevExpress` is not in the group project, since it needs
+DevExpress VCL. Set `MARKDOWN4D_DEVEXPRESS` and the script also builds that
+package (Release, Win32, Win64 and Win64x) and builds and runs its test suite
+on Win32 and Win64x:
+
+```bat
+set MARKDOWN4D_DEVEXPRESS=1
+build.bat
+```
+
 The Community Edition has no command-line compiler. Set `DELPHI_CE`, or create a
 file or folder named `DELPHI.CE` in the repository root, and the script builds
-`Markdown4D.groupproj` with `bds -b` and runs the Win32 suites:
+`Markdown4D.groupproj` with `bds -b` and runs the Win32 suites of the group
+project; it ignores `MARKDOWN4D_DEVEXPRESS`:
 
 ```bat
 set DELPHI_CE=1
@@ -47,6 +62,12 @@ Two suites:
   editor model, extensions, VCL components, and the specification corpora.
 - `Tests\Markdown4D.Fmx.Tests.dproj`: the FMX components. Separate because the
   frameworks cannot live in one executable.
+
+A third suite, `Tests\Markdown4D.Vcl.DevExpress.Tests.dproj`, covers the
+optional DevExpress report link. It needs DevExpress VCL, so it is not in the
+group project, and `build.bat` builds and runs it only when
+`MARKDOWN4D_DEVEXPRESS` is set. A change to `Source\Vcl\DevExpress`, or to the
+print document it draws from, needs that suite green as well.
 
 Every change needs tests. Name them `Subject_Scenario_Expectation`, the way the
 existing fixtures do, for example
@@ -68,7 +89,9 @@ will not be merged:
 - New features belong in the library and its components, not in the example
   applications. The examples demonstrate the library; they are not where
   behaviour lives.
-- No new external dependencies without discussing it in an issue first.
+- No new external dependencies without discussing it in an issue first. The
+  one there is, DevExpress VCL, is kept to the optional package under
+  `Source\Vcl\DevExpress`; nothing in the library uses that folder.
 
 ## Code style
 
